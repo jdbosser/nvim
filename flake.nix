@@ -1,39 +1,47 @@
 {
-  description = "A nixvim configuration";
+    inputs = {
+        nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+        flake-utils.url = "github:numtide/flake-utils";
+    };
+    outputs = { self, nixpkgs, flake-utils}:
+	
+       flake-utils.lib.eachDefaultSystem (system: let 
+	   pkgs = import nixpkgs {inherit system;};
 
-  inputs = {
-    nixvim.url = "github:nix-community/nixvim";
-    flake-utils.url = "github:numtide/flake-utils";
-  };
+	   dependencies = [pkgs.cowsay];
 
-  outputs = {
-    nixpkgs,
-    nixvim,
-    flake-utils,
-    ...
-  } @ inputs: let
-    config = import ./config; # import the module directly
-  in
-    flake-utils.lib.eachDefaultSystem (system: let
-      nixvimLib = nixvim.lib.${system};
-      pkgs = import nixpkgs {inherit system;};
-      nixvim' = nixvim.legacyPackages.${system};
-      nvim = nixvim'.makeNixvimWithModule {
-        inherit pkgs;
-        module = config;
-      };
-    in {
-      checks = {
-        # Run `nix flake check .` to verify that your config is not broken
-        default = nixvimLib.check.mkTestDerivationFromNvim {
-          inherit nvim;
-          name = "A nixvim configuration";
-        };
-      };
+	   nvimDev = pkgs.writeShellApplication {
+               name = "nvim-dev";
+	       runtimeInputs = [pkgs.neovim-unwrapped] ++ dependencies; 
+	       text = ''
+exec nvim -u "$PWD/config/init.lua" "$@"
+	       '';
+	   };
 
-      packages = {
-        # Lets you run `nix run .` to start nixvim
-        default = nvim;
-      };
-    });
+
+       in {
+           packages = {
+		default = pkgs.wrapNeovim pkgs.neovim-unwrapped {
+		    extraMakeWrapperArgs = ''
+		    --prefix PATH : "${pkgs.lib.makeBinPath dependencies}"
+		    '';
+		    configure = {
+		        customRC = ''
+              lua << EOF
+                vim.opt.rtp:prepend("${./config}")
+                vim.cmd("source ${./config}/init.lua")
+              EOF
+            '';
+		    };
+		};
+	   };
+	   apps = {
+               dev = {
+	           type = "app"; 
+		   program = "${nvimDev}/bin/nvim-dev";
+	       };
+	   };
+       });
+
+
 }
