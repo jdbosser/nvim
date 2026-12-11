@@ -13,7 +13,6 @@
 
       dependencies = [
         pkgs.cowsay
-        pkgs.wl-clipboard
         pkgs.fd
         pkgs.unzip
         pkgs.nixd
@@ -22,9 +21,9 @@
         pkgs.alejandra
         pkgs.tree-sitter
         pkgs.gcc # gcc needed by tree-sitter
-      ];
-
-      nvimDev = pkgs.writeShellApplication {
+      ] ++ pkgs.lib.optionals pkgs.stdenv.isLinux [
+  pkgs.wl-clipboard
+];      nvimDev = pkgs.writeShellApplication {
         name = "nvim-dev";
         runtimeInputs = [pkgs.neovim-unwrapped] ++ dependencies;
         text = ''
