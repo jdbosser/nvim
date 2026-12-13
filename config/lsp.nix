@@ -3,13 +3,13 @@
 	plugins.lsp = {
 		enable = true;
 		servers = {
-			rust-analyzer.enable = true; 
-			rust-analyzer.installCargo = false; 
-			rust-analyzer.installRustc = false; 
-			typst-lsp.enable = true; 
+			rust_analyzer.enable = true; 
+			rust_analyzer.installCargo = false; 
+			rust_analyzer.installRustc = false; 
+			tinymist.enable = true; 
 			pyright.enable = true;
 			nixd.enable = true; 
-			lua-ls.enable = true; 
+			lua_ls.enable = true; 
 		};
 
 	};

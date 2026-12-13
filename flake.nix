@@ -2,7 +2,9 @@
   description = "A nixvim configuration";
 
   inputs = {
-    nixvim.url = "github:nix-community/nixvim";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
+    nixvim.url = "github:nix-community/nixvim/nixos-25.11";
+    nixvim.inputs.nixpkgs.follows = "nixpkgs";
     flake-utils.url = "github:numtide/flake-utils";
   };
 
@@ -20,7 +22,10 @@
       nixvim' = nixvim.legacyPackages.${system};
       nvim = nixvim'.makeNixvimWithModule {
         inherit pkgs;
-        module = config;
+        module = {
+		imports = [config]; 
+		extraPackages = [pkgs.gcc pkgs.nerd-fonts.adwaita-mono];
+	}; 
       };
     in {
       checks = {

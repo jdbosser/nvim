@@ -12,15 +12,15 @@
 		which-key.enable = true; 
 		indent-blankline.enable = true; 
 		luasnip.enable = true; 
-		luasnip.extraConfig = {
+		luasnip.settings = {
 			enable_autosnippets = true; 
-			store_selection_keys = "<Tab>";
+			# store_selection_keys = "<Tab>";
 		};
 		fidget.enable = true; 
 
 
 		neogen.enable = true; 		
-		neogen.snippetEngine = "luasnip";
+		neogen.settings.snippet_engine = "luasnip";
 		
 		friendly-snippets.enable = true; 
 		
@@ -31,6 +31,8 @@
 		# };
 
 
+		web-devicons.enable = true;
+ 
 	};
 	extraPlugins = [pkgs.vimPlugins.highlight-undo-nvim]; 
 	extraConfigLua =  "
